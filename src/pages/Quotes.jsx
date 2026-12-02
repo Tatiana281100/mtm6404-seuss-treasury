@@ -6,21 +6,27 @@ function Quotes() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Get 10 random quotes
+  // Get ten random quotes from the API.
   function getQuotes() {
     setLoading(true)
     setError('')
 
     fetch('https://seussology.info/api/quotes/random/10')
       .then(response => {
-        if (!response.ok) {
-          throw new Error('Could not load quotes')
+        if (response.ok) {
+          return response.json()
         }
 
-        return response.json()
+        return null
       })
       .then(data => {
-        setQuotes(data)
+        if (data === null) {
+          setQuotes([])
+          setError('The quotes could not be loaded. Try again!')
+        } else {
+          setQuotes(data)
+        }
+
         setLoading(false)
       })
       .catch(() => {
@@ -41,9 +47,7 @@ function Quotes() {
           “
         </span>
 
-        <p className="eyebrow">
-          Words that grow with us
-        </p>
+        <p className="eyebrow">Words that grow with us</p>
 
         <h1>Little Words, Big Ideas</h1>
 
@@ -88,9 +92,7 @@ function Quotes() {
                 “
               </span>
 
-              <blockquote>
-                {quote.text}
-              </blockquote>
+              <blockquote>{quote.text}</blockquote>
 
               {quote.book && (
                 <Link

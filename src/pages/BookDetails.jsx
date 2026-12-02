@@ -8,7 +8,7 @@ function BookDetails() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Get the selected book
+  // Get the selected book using its ID.
   useEffect(() => {
     let active = true
 
@@ -18,15 +18,20 @@ function BookDetails() {
 
     fetch('https://seussology.info/api/books/' + id)
       .then(response => {
-        if (!response.ok) {
-          throw new Error('Book not found')
+        if (response.ok) {
+          return response.json()
         }
 
-        return response.json()
+        return null
       })
       .then(data => {
         if (active) {
-          setBook(data)
+          if (data === null || !data.title) {
+            setError('This book could not be found.')
+          } else {
+            setBook(data)
+          }
+
           setLoading(false)
         }
       })
@@ -83,9 +88,7 @@ function BookDetails() {
 
             <h1>{book.title}</h1>
 
-            <p className="author-name">
-              By Dr. Seuss
-            </p>
+            <p className="author-name">By Dr. Seuss</p>
 
             <span className="year-label">
               Published in {book.year_published}

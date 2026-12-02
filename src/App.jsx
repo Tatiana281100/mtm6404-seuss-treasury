@@ -1,20 +1,15 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link, useLocation } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 
 import Header from './components/Header'
 import Footer from './components/Footer'
-
-import Books from './pages/Books'
-import BookDetails from './pages/BookDetails'
-import Quotes from './pages/Quotes'
-
 import './App.css'
 
 function App() {
   const [loraxMode, setLoraxMode] = useState(false)
   const location = useLocation()
 
-  // Secret keyboard command
+  // The secret only works on the books page.
   useEffect(() => {
     setLoraxMode(false)
 
@@ -23,12 +18,11 @@ function App() {
         setLoraxMode(false)
       }
 
-      // Only activate the secret in the library
       if (location.pathname !== '/') {
         return
       }
 
-      // Do not activate while using form fields
+      // Ignore typing in form fields.
       if (
         event.target.tagName === 'INPUT' ||
         event.target.tagName === 'TEXTAREA' ||
@@ -58,8 +52,7 @@ function App() {
 
   return (
     <div className={loraxMode ? 'app lorax-active' : 'app'}>
-
-      {/* Botanical background decorations */}
+      {/* Botanical background */}
       <div className="garden" aria-hidden="true">
         <span className="garden-plant plant-one">❧</span>
         <span className="garden-plant plant-two">✿</span>
@@ -73,38 +66,12 @@ function App() {
         <span className="garden-plant plant-ten">❀</span>
       </div>
 
-      {/* Main website */}
+      {/* Shared layout for all pages */}
       <div className="site-content" aria-hidden={loraxMode}>
         <Header />
 
         <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Books />} />
-
-            <Route
-              path="/books/:id"
-              element={<BookDetails />}
-            />
-
-            <Route path="/quotes" element={<Quotes />} />
-
-            <Route
-              path="*"
-              element={
-                <section className="status-message">
-                  <h1>Oops! We got a little lost.</h1>
-
-                  <p>
-                    This page seems to have wandered away.
-                  </p>
-
-                  <Link to="/" className="primary-button">
-                    Back to the library
-                  </Link>
-                </section>
-              }
-            />
-          </Routes>
+          <Outlet />
         </main>
 
         <Footer />
@@ -134,7 +101,7 @@ function App() {
           </div>
 
           <img
-            src={import.meta.env.BASE_URL + 'images/lorax.png'}
+            src="/images/lorax.png"
             alt="The Lorax with his arms raised"
             className="lorax-character"
           />

@@ -10,18 +10,23 @@ function Books() {
 
   const navigate = useNavigate()
 
-  // Get all books from the API
+  // Get all books from the API.
   useEffect(() => {
     fetch('https://seussology.info/api/books')
       .then(response => {
-        if (!response.ok) {
-          throw new Error('Could not load books')
+        if (response.ok) {
+          return response.json()
         }
 
-        return response.json()
+        return null
       })
       .then(data => {
-        setBooks(data)
+        if (data === null) {
+          setError('The books could not be loaded. Please try again.')
+        } else {
+          setBooks(data)
+        }
+
         setLoading(false)
       })
       .catch(() => {
@@ -30,22 +35,30 @@ function Books() {
       })
   }, [])
 
-  // Search books by title
+  // Search books by title.
   const filteredBooks = books.filter(book =>
     book.title.toLowerCase().includes(search.toLowerCase())
   )
 
-  // Sort the books
+  // Compare titles using the method from class.
+  function compareTitles(a, b) {
+    if (a.title.toLowerCase() < b.title.toLowerCase()) {
+      return -1
+    }
+
+    if (a.title.toLowerCase() > b.title.toLowerCase()) {
+      return 1
+    }
+
+    return 0
+  }
+
   if (sort === 'az') {
-    filteredBooks.sort((a, b) =>
-      a.title.localeCompare(b.title)
-    )
+    filteredBooks.sort(compareTitles)
   }
 
   if (sort === 'za') {
-    filteredBooks.sort((a, b) =>
-      b.title.localeCompare(a.title)
-    )
+    filteredBooks.sort((a, b) => compareTitles(b, a))
   }
 
   if (sort === 'oldest') {
@@ -60,7 +73,7 @@ function Books() {
     )
   }
 
-  // Open a random book
+  // Open a random book.
   function randomBook() {
     if (books.length > 0) {
       const randomIndex = Math.floor(
@@ -117,16 +130,12 @@ function Books() {
 
         <h2>The Little Book Forest</h2>
 
-        <p>
-          Pick a book and let your imagination wander.
-        </p>
+        <p>Pick a book and let your imagination wander.</p>
       </div>
 
       <div className="library-controls">
         <div className="control-group">
-          <label htmlFor="search">
-            Find a story
-          </label>
+          <label htmlFor="search">Find a story</label>
 
           <input
             id="search"
@@ -138,9 +147,7 @@ function Books() {
         </div>
 
         <div className="control-group">
-          <label htmlFor="sort">
-            Sort books
-          </label>
+          <label htmlFor="sort">Sort books</label>
 
           <select
             id="sort"
